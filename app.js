@@ -99,3 +99,15 @@ app.use(url + "/:id", (req, res, next) => {
   req.item = JSON.parse(row.body);
   next();
 });
+app.patch(url + "/:id", ({ user, item, body }, res) => {
+  if (user.role !== "admin" && item.assignee !== user.login)
+    return res.sendStatus(403);
+  if (!["open", "doing", "done"].includes(body.status))
+    return res.sendStatus(400);
+  res.json(store({ ...item, status: body.status }));
+});
+app.delete(url + "/:id", ({ user, item }, res) => {
+  if (user.role !== "admin") return res.sendStatus(403);
+  db.prepare("delete from items where id=?").run(item.id);
+  res.sendStatus(204);
+});
