@@ -46,3 +46,56 @@ app.use((req, res, next) => {
   }
   next();
 });
+const fields = z.object(
+  Object.fromEntries(
+    ["title", "description", "assignee"].map((k) => [
+      k,
+      z.string().trim().min(1),
+    ]),
+  ),
+);
+const url = "/tasks";
+function store(item) {
+  db.prepare("insert or replace into items values(?,?)").run(
+    item.id,
+    JSON.stringify(item),
+  );
+  return item;
+}
+app.post(url, (req, res) => {
+  const { user } = req;
+  if (user.role !== "admin") return res.sendStatus(403);
+  const data = fields.safeParse(req.body);
+  if (!data.success) return res.sendStatus(400);
+  res
+    .status(201)
+    .json(
+      store({
+        id: randomUUID(),
+        ...data.data,
+        owner: user.login,
+        status: "open",
+      }),
+    );
+});
+app.get(url, (req, res) => {
+  const { user, query } = req;
+
+  let rows = db
+    .prepare("select body from items")
+    .all()
+    .map((r) => JSON.parse(r.body));
+  res.json(
+    rows.filter(
+      (item) => user.role === "admin" || item.assignee === user.login,
+    ),
+  );
+});
+app.use(url + "/:id", (req, res, next) => {
+  const row = db
+    .prepare("select body from items where id=?")
+    .get(req.params.id);
+  if (!row) return res.sendStatus(404);
+  req.item = JSON.parse(row.body);
+  next();
+});
