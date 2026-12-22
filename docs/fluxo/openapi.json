@@ -1,0 +1,302 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "version": "1.0.0",
+    "title": "Tarefas da equipe",
+    "description": "Entre com o administrador, atribua a revisão a um membro e avance o estado de `open` para `doing`."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:3333",
+      "description": "Execução local"
+    }
+  ],
+  "paths": {
+    "/login": {
+      "post": {
+        "tags": [
+          "Fluxo local"
+        ],
+        "summary": "Iniciar sessão",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "token": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "token": "<token>"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "login": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "writeOnly": true
+                  }
+                }
+              },
+              "example": {
+                "login": "gestor",
+                "password": "<use-um-valor-local>"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tasks": {
+      "post": {
+        "tags": [
+          "Fluxo local"
+        ],
+        "summary": "Criar registro",
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "assignee": {
+                      "type": "string"
+                    },
+                    "owner": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "id": "4b6422e7-43d4-48ad-8f74-c9aa3c7f3102",
+                  "title": "Revisão",
+                  "description": "Ler resumo",
+                  "assignee": "ana",
+                  "owner": "gestor",
+                  "status": "open"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Acesso negado"
+          }
+        },
+        "security": [
+          {
+            "acesso": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "assignee": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "title": "Revisão",
+                "description": "Ler resumo",
+                "assignee": "ana"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Fluxo local"
+        ],
+        "summary": "Listar registros",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "assignee": {
+                        "type": "string"
+                      },
+                      "owner": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "id": "4b6422e7-43d4-48ad-8f74-c9aa3c7f3102",
+                    "title": "Revisão",
+                    "description": "Ler resumo",
+                    "assignee": "ana",
+                    "owner": "gestor",
+                    "status": "open"
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "description": "Acesso negado"
+          }
+        },
+        "security": [
+          {
+            "acesso": []
+          }
+        ]
+      }
+    },
+    "/tasks/{id}": {
+      "patch": {
+        "tags": [
+          "Fluxo local"
+        ],
+        "summary": "Atualizar situação",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "assignee": {
+                      "type": "string"
+                    },
+                    "owner": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "id": "4b6422e7-43d4-48ad-8f74-c9aa3c7f3102",
+                  "title": "Revisão",
+                  "description": "Ler resumo",
+                  "assignee": "ana",
+                  "owner": "gestor",
+                  "status": "doing"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Acesso negado"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Use o identificador retornado na etapa anterior.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "acesso": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "status": "doing"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "acesso": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}
